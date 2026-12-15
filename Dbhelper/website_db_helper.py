@@ -127,7 +127,7 @@ async def get_website_id_by_url(url: str) -> int | None:
     try:
         async with AsyncDB() as s:
             result = await s.execute(
-                text("SELECT id FROM feeds WHERE url = :url AND deleted_at IS NULL LIMIT 1"),
+                text("SELECT feed_id FROM feeds WHERE url = :url AND deleted_at IS NULL LIMIT 1"),
                 {"url": url},
             )
             return result.scalar_one_or_none()
