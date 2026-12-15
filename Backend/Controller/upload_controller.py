@@ -294,7 +294,6 @@ async def replace_content(
         await delete_chunks_from_database(content_id=content_id)
         await delete_chunks_from_database(feed_id=content_id)
 
-    # --- Ingest new file (reuse upload ingest logic) ---
     ext = os.path.splitext(file.filename or "")[1].lower()
     ctype = (file.content_type or "").lower()
 
