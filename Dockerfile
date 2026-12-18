@@ -44,7 +44,7 @@ USER appuser
 ENV PYTHONUNBUFFERED=1 \
     PORT=8000
 
-EXPOSE 8000
+EXPOSE 8081
 
 # Run with gunicorn/uvicorn workers for production
-CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8081", "--workers", "1"]
