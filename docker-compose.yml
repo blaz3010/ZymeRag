@@ -1,18 +1,110 @@
+version: "3.8"
+
 services:
+  # Redis for BullMQ task queue and caching
+  redis:
+    image: redis:7-alpine
+    container_name: zymerag-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - zymerag-network
+
+  # Backend API service
   backend:
     build:
       context: .
       dockerfile: Dockerfile
+      target: production
     container_name: zymerag-backend
-    env_file: .env
+    env_file:
+      - .env
     environment:
       - PYTHONUNBUFFERED=1
-      - PORT=8081
+      - PORT=8000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend:3000
     ports:
-      - "8081:8081"
+      - "8000:8000"
     volumes:
-      - .:/app
-      - /app/__pycache__
-      - /app/.venv
+      - ./Data:/app/Data
+      - ./static:/app/static
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
+    networks:
+      - zymerag-network
 
+  # Frontend service - production (nginx serving built assets)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    container_name: zymerag-frontend
+    env_file:
+      - .env
+    environment:
+      - VITE_API_URL=http://backend:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - zymerag-network
+
+  # Frontend development service (optional - for local dev with hot reload)
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: zymerag-frontend-dev
+    env_file:
+      - .env
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    profiles:
+      - dev
+    networks:
+      - zymerag-network
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  zymerag-network:
+    driver: bridge

@@ -1,0 +1,41 @@
+version: "3.8"
+
+# Local development override
+# This file is automatically loaded by docker-compose
+# Run with: docker-compose up (automatically applies override)
+
+services:
+  backend:
+    build:
+      target: development
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=8000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend-dev:5173
+    volumes:
+      - .:/app
+      - /app/__pycache__
+      - /app/.venv
+      - ./Data:/app/Data
+      - ./static:/app/static
+    command: ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend-dev:
+    build:
+      target: development
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+  # Disable production frontend in dev mode
+  frontend:
+    profiles: []
+    deploy:
+      replicas: 0

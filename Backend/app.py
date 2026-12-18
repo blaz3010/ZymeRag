@@ -74,6 +74,10 @@ async def get_favicon():
         return FileResponse(fav_svg, media_type="image/svg+xml")
     return {"status": "not found"}
 
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "service": "zymerag-backend"}
+
 @app.get("/")
 @app.get("/ui")
 async def read_ui():
