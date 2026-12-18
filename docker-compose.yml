@@ -35,11 +35,14 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend:3000
+      - HOME=/app/.cache/crawl4ai
+      - CRAWL4_AI_BASE_DIRECTORY=/app/.cache/crawl4ai
     ports:
       - "8081:8081"
     volumes:
       - ./Data:/app/Data
       - ./static:/app/static
+      - crawl4ai_cache:/app/.cache/crawl4ai
     depends_on:
       redis:
         condition: service_healthy
@@ -53,9 +56,10 @@ services:
     networks:
       - zymerag-network
 
-
 volumes:
   redis_data:
+    driver: local
+  crawl4ai_cache:
     driver: local
 
 networks:

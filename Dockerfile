@@ -23,7 +23,9 @@ RUN pip install --no-cache-dir --default-timeout=600 -r requirements.txt
 FROM base AS development
 
 ENV PYTHONUNBUFFERED=1 \
-    PORT=8081
+    PORT=8081 \
+    HOME=/app/.cache/crawl4ai \
+    CRAWL4_AI_BASE_DIRECTORY=/app/.cache/crawl4ai
 
 EXPOSE 8081
 
@@ -34,14 +36,16 @@ FROM base AS production
 
 COPY . .
 
-# Create application user and model cache directory
-RUN useradd --no-create-home --shell /bin/bash --uid 1000 appuser \
-    && mkdir -p /app/.cache/huggingface \
-    && chown -R appuser:appuser /app
+# Create application user with a home directory plus model & crawl4ai cache dirs
+RUN useradd --create-home --shell /bin/bash --uid 1000 appuser \
+    && mkdir -p /app/.cache/huggingface /app/.cache/crawl4ai \
+    && chown -R appuser:appuser /app /home/appuser
 
 ENV PYTHONUNBUFFERED=1 \
     PORT=8081 \
-    HF_HOME=/app/.cache/huggingface
+    HOME=/home/appuser \
+    HF_HOME=/app/.cache/huggingface \
+    CRAWL4_AI_BASE_DIRECTORY=/app/.cache/crawl4ai
 
 USER appuser
 

@@ -1,8 +1,7 @@
 version: "3.8"
 
 # Local development override
-# This file is automatically loaded by docker-compose
-# Run with: docker-compose up (automatically applies override)
+# Automatically applied by docker compose when present alongside docker-compose.yml
 
 services:
   backend:
@@ -14,18 +13,21 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend-dev:5173
+      - HOME=/app/.cache/crawl4ai
+      - CRAWL4_AI_BASE_DIRECTORY=/app/.cache/crawl4ai
     volumes:
       - .:/app
       - /app/__pycache__
       - /app/.venv
       - ./Data:/app/Data
       - ./static:/app/static
+      - crawl4ai_cache:/app/.cache/crawl4ai
     command: ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8081", "--reload"]
 
-  
-
-  # Disable production frontend in dev mode
+  # Disable production frontend in dev mode (only valid if frontend exists in base compose)
   frontend:
-    profiles: []
-    deploy:
-      replicas: 0
+    profiles: ["disabled"]
+
+volumes:
+  crawl4ai_cache:
+    driver: local
