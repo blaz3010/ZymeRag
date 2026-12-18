@@ -31,12 +31,12 @@ services:
       - .env
     environment:
       - PYTHONUNBUFFERED=1
-      - PORT=8000
+      - PORT=8081
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend:3000
     ports:
-      - "8000:8000"
+      - "8081:8081"
     volumes:
       - ./Data:/app/Data
       - ./static:/app/static
@@ -44,7 +44,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -53,53 +53,6 @@ services:
     networks:
       - zymerag-network
 
-  # Frontend service - production (nginx serving built assets)
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      target: production
-    container_name: zymerag-frontend
-    env_file:
-      - .env
-    environment:
-      - VITE_API_URL=http://backend:8000
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    restart: unless-stopped
-    networks:
-      - zymerag-network
-
-  # Frontend development service (optional - for local dev with hot reload)
-  frontend-dev:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      target: development
-    container_name: zymerag-frontend-dev
-    env_file:
-      - .env
-    environment:
-      - VITE_API_URL=http://localhost:8000
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    depends_on:
-      - backend
-    profiles:
-      - dev
-    networks:
-      - zymerag-network
 
 volumes:
   redis_data:

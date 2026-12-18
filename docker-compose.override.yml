@@ -10,7 +10,7 @@ services:
       target: development
     environment:
       - PYTHONUNBUFFERED=1
-      - PORT=8000
+      - PORT=8081
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend-dev:5173
@@ -20,19 +20,9 @@ services:
       - /app/.venv
       - ./Data:/app/Data
       - ./static:/app/static
-    command: ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    command: ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8081", "--reload"]
 
-  frontend-dev:
-    build:
-      target: development
-    environment:
-      - VITE_API_URL=http://localhost:8000
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    ports:
-      - "5173:5173"
-    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+  
 
   # Disable production frontend in dev mode
   frontend:

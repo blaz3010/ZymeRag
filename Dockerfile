@@ -23,11 +23,11 @@ RUN pip install --no-cache-dir --default-timeout=600 -r requirements.txt
 FROM base AS development
 
 ENV PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8081
 
-EXPOSE 8000
+EXPOSE 8081
 
-CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8081", "--reload"]
 
 # ---- Production Stage ----
 FROM base AS production
