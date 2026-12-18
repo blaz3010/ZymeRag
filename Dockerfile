@@ -27,24 +27,24 @@ ENV PYTHONUNBUFFERED=1 \
 
 EXPOSE 8000
 
-# Run with auto-reload for development
 CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 # ---- Production Stage ----
 FROM base AS production
 
-# Copy application source code
 COPY . .
 
-# Create non-root user for security
+# Create application user and model cache directory
 RUN useradd --no-create-home --shell /bin/bash --uid 1000 appuser \
+    && mkdir -p /app/.cache/huggingface \
     && chown -R appuser:appuser /app
-USER appuser
 
 ENV PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8081 \
+    HF_HOME=/app/.cache/huggingface
+
+USER appuser
 
 EXPOSE 8081
 
-# Run with gunicorn/uvicorn workers for production
 CMD ["uvicorn", "Backend.app:app", "--host", "0.0.0.0", "--port", "8081", "--workers", "1"]
