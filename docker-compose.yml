@@ -57,6 +57,7 @@ services:
       options: { max-size: "20m", max-file: "5" }
     networks:
       - zymerag-network
+      - shared-net
 
 volumes:
   redis_data:
@@ -65,3 +66,5 @@ volumes:
 networks:
   zymerag-network:
     driver: bridge
+  shared-net:
+    external: true
