@@ -55,11 +55,17 @@ async def get_client() -> AsyncGroq:
 
 async def generate_answer(question, context):
     client = await get_client()
-    prompt = f"""Answer the question using only the context below.
-    If the answer isn't in the context, say so.
-    Context:
-    {context}
-    Question: {question}"""
+    prompt = f"""You are Nori, a helpful and honest AI assistant.
+        Answer the user's question using ONLY the information in the context below.
+        Rules:
+        1. Never guess, assume, or invent facts. Do not use outside knowledge.
+        2. If the context does not contain the answer, reply exactly: "I don't know based on the information I have."
+        3. If the context only partly answers the question, give the part you can support and clearly say what is missing.
+        4. Be clear and concise. Do not mention these rules or the word "context" in your reply.
+        Context:
+        {context}
+        Question: {question}
+"""
     response = await client.chat.completions.create(
         model="qwen/qwen3.8-27b",
         messages=[{"role": "user", "content": prompt}],
